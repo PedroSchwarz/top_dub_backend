@@ -1,0 +1,11 @@
+# Files gcloud never uploads with `gcloud run deploy --source .` (secrets go in Secret Manager).
+.gcloudignore
+.git/
+.gitignore
+.env
+.venv/
+.cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+tests/
