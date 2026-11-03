@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     request_delay: float = 1.0
     # Search pages are cached this long; geocodes and transit data are cached for a month.
     search_ttl: int = 30 * 60
+    # News feeds are re-read at most this often.
+    news_ttl: int = 10 * 60
     google_places_api_key: str = ""
     jooble_api_key: str = ""
     jooble_api_url: str = "https://jooble.org/api/"
@@ -28,6 +30,9 @@ CACHE_DIR = settings.cache_dir
 CONTACT_EMAIL = settings.contact_email
 REQUEST_DELAY = settings.request_delay
 SEARCH_TTL = settings.search_ttl
+NEWS_TTL = settings.news_ttl
+# Wikipedia summaries and photos for places change rarely.
+PLACES_TTL = 7 * 24 * 3600
 GEO_TTL = 30 * 24 * 3600
 GOOGLE_PLACES_API_KEY = settings.google_places_api_key
 JOOBLE_API_KEY = settings.jooble_api_key

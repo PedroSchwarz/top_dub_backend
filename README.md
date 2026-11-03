@@ -5,6 +5,10 @@ Personal FastAPI backend for planning a move to Dublin:
 - `GET /rentals/search` scrapes MyHome.ie and ranks listings by **value + location + reviews + perks**.
 - `GET /jobs/search` searches LinkedIn's public job feed (plus Jooble if you add a key) and returns pre-filled
   search links for Indeed, IrishJobs, Jobs.ie and Glassdoor.
+- `GET /news` merges the latest Irish headlines from RTÉ, The Irish Times, the Irish Independent, TheJournal.ie,
+  the Irish Examiner and Dublin Live, newest first, optionally only Dublin stories.
+- `GET /places` ranks a curated list of places to visit in Dublin or all of Ireland, with summaries and photos from
+  Wikipedia.
 
 ## Run
 
@@ -28,6 +32,7 @@ Optional settings: copy `.env.example` to `.env` and fill in what you need.
 | `TOPDUB_GOOGLE_PLACES_API_KEY` | Enables the reviews score (Google rating of the letting agent) |
 | `TOPDUB_JOOBLE_API_KEY` | Enables Jooble results (free key: https://jooble.org/api/about) |
 | `TOPDUB_REQUEST_DELAY` | Seconds between requests to the same site (default 1.0) |
+| `TOPDUB_NEWS_TTL` | Seconds news feeds are cached (default 600) |
 
 ## Stack
 
@@ -41,6 +46,12 @@ curl 'localhost:8000/rentals/search?max_price=2500&min_beds=1&max_beds=2&target=
 
 # Care more about price than anything else
 curl 'localhost:8000/rentals/search?max_price=2200&w_value=0.6&w_location=0.3&w_perks=0.1'
+
+# Dublin headlines mentioning the Luas
+curl 'localhost:8000/news?scope=dublin&q=luas'
+
+# Top nature spots in the whole country
+curl 'localhost:8000/places?region=ireland&category=nature'
 
 # Hybrid/remote mid-senior Python jobs from the last week, no "principal" roles
 curl 'localhost:8000/jobs/search?q=python&workplace=hybrid&workplace=remote&posted_within=week&experience=mid_senior&exclude=principal'
@@ -57,6 +68,18 @@ Each component is 0–1. The final score is the weighted mean over the component
 - **reviews**: Bayesian-smoothed Google rating of the letting agent. Private landlords have no score.
 - **perks**: keyword matches in the description (parking, balcony, bills included, pets allowed, etc.) plus BER rating.
   Negations like "no pets" are handled.
+
+## News and places
+
+- **News** comes from the publishers' public RSS/Atom feeds (no scraping), cached for 10 minutes
+  (`TOPDUB_NEWS_TTL`). `scope=dublin` keeps stories whose headline, summary or section mentions Dublin, a postal
+  district (D8) or a Dublin area (Tallaght, Swords, Luas...). `sources` shows each feed's status, and one failing feed
+  doesn't fail the request.
+- **Places** are hand-picked in `app/places/catalog.py` (Wikipedia title, category, region). Summary, photo and
+  coordinates come from Wikipedia and Wikidata and are cached for a week. Places are ranked by how many Wikipedia
+  language editions cover them, a proxy for international fame. `popularity` is that count relative to the most-covered
+  place, and `distance_km` is measured from O'Connell Bridge. Categories: history, museum, nature, landmark,
+  experience.
 
 ## Sources and limits
 
