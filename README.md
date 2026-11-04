@@ -3,8 +3,8 @@
 Personal FastAPI backend for planning a move to Dublin:
 
 - `GET /rentals/search` scrapes MyHome.ie and ranks listings by **value + location + reviews + perks**.
-- `GET /jobs/search` searches LinkedIn's public job feed (plus Jooble if you add a key) and returns pre-filled
-  search links for Indeed, IrishJobs, Jobs.ie and Glassdoor.
+- `GET /jobs/search` searches LinkedIn's public job feed and returns pre-filled search links for Indeed, IrishJobs,
+  Jobs.ie and Glassdoor. `GET /jobs/{id}` adds the full description, requirements and criteria for one job.
 - `GET /news` merges the latest Irish headlines from RTÉ, The Irish Times, the Irish Independent, TheJournal.ie,
   the Irish Examiner and Dublin Live, newest first, optionally only Dublin stories.
 - `GET /places` ranks a curated list of places to visit in Dublin or all of Ireland, with summaries and photos from
@@ -30,7 +30,6 @@ Optional settings: copy `.env.example` to `.env` and fill in what you need.
 |---|---|
 | `TOPDUB_CONTACT_EMAIL` | Added to the User-Agent for OpenStreetMap services (their usage policy asks for it) |
 | `TOPDUB_GOOGLE_PLACES_API_KEY` | Enables the reviews score (Google rating of the letting agent) |
-| `TOPDUB_JOOBLE_API_KEY` | Enables Jooble results (free key: https://jooble.org/api/about) |
 | `TOPDUB_REQUEST_DELAY` | Seconds between requests to the same site (default 1.0) |
 | `TOPDUB_NEWS_TTL` | Seconds news feeds are cached (default 600) |
 

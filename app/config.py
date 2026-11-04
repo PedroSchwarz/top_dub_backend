@@ -20,8 +20,6 @@ class Settings(BaseSettings):
     # News feeds are re-read at most this often.
     news_ttl: int = 10 * 60
     google_places_api_key: str = ""
-    jooble_api_key: str = ""
-    jooble_api_url: str = "https://jooble.org/api/"
 
 
 settings = Settings()
@@ -35,8 +33,6 @@ NEWS_TTL = settings.news_ttl
 PLACES_TTL = 7 * 24 * 3600
 GEO_TTL = 30 * 24 * 3600
 GOOGLE_PLACES_API_KEY = settings.google_places_api_key
-JOOBLE_API_KEY = settings.jooble_api_key
-JOOBLE_API_URL = settings.jooble_api_url
 
 BROWSER_UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"

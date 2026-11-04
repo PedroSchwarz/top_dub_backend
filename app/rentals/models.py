@@ -20,6 +20,8 @@ class Listing(BaseModel):
     deposit: float | None = None
     available_from: str | None = None
     photo: str | None = None
+    # Every photo of the property, full size, cover photo first.
+    photos: list[str] = []
     listed_at: str | None = None
     lat: float | None = None
     lon: float | None = None

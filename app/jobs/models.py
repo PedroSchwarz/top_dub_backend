@@ -62,3 +62,23 @@ class JobSearchResponse(BaseModel):
     sources: dict[str, str]
     search_links: dict[str, str]
     results: list[Job]
+
+
+class JobDetail(BaseModel):
+    id: str
+    url: str
+    title: str | None = None
+    company: str | None = None
+    location: str | None = None
+    # Plain text, one paragraph or list item per line; list items start with "• ".
+    description: str = ""
+    # Best-effort bullets lifted from the description's "Requirements"/"Responsibilities" style sections.
+    requirements: list[str] = []
+    responsibilities: list[str] = []
+    seniority: str | None = None
+    employment_type: str | None = None
+    job_function: str | None = None
+    industries: str | None = None
+    applicants: str | None = None
+    posted_ago: str | None = None
+    salary: str | None = None

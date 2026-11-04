@@ -29,6 +29,59 @@ def test_parse_linkedin_cards():
     assert job.salary == "€60,000 - €70,000"
 
 
+POSTING_HTML = """
+<section class="top-card-layout">
+  <h2 class="top-card-layout__title">Python Developer</h2>
+  <a class="topcard__org-name-link">  Acme </a>
+  <span class="topcard__flavor topcard__flavor--bullet"> Dublin, County Dublin, Ireland </span>
+  <span class="posted-time-ago__text">1 day ago</span>
+  <figcaption class="num-applicants__caption">66 applicants</figcaption>
+</section>
+<div class="show-more-less-html__markup">
+  <p>Senior <strong>Python</strong> Developer</p><p><br/></p>
+  <p><strong>Key Responsibilities</strong></p><ul><li>Build APIs.</li><li>Review <em>code</em>.</li></ul>
+  <p><strong>What you'll bring:</strong></p><ul><li>5+ years of Python.</li></ul>
+  <p>- FastAPI or Django</p>
+  <p><strong>Benefits</strong></p><ul><li>Pension</li></ul>
+</div>
+<ul class="description__job-criteria-list">
+  <li class="description__job-criteria-item">
+    <h3 class="description__job-criteria-subheader"> Seniority level </h3>
+    <span class="description__job-criteria-text"> Mid-Senior level </span>
+  </li>
+  <li class="description__job-criteria-item">
+    <h3 class="description__job-criteria-subheader">Employment type</h3>
+    <span class="description__job-criteria-text">Full-time</span>
+  </li>
+</ul>
+"""
+
+
+def test_parse_linkedin_posting():
+    d = linkedin.parse_detail("123", POSTING_HTML)
+    assert d.id == "linkedin:123"
+    assert d.url == "https://www.linkedin.com/jobs/view/123"
+    assert (d.title, d.company, d.location) == ("Python Developer", "Acme", "Dublin, County Dublin, Ireland")
+    assert d.description.splitlines()[:4] == [
+        "Senior Python Developer",
+        "Key Responsibilities",
+        "• Build APIs.",
+        "• Review code.",
+    ]
+    assert d.responsibilities == ["Build APIs.", "Review code."]
+    assert d.requirements == ["5+ years of Python.", "FastAPI or Django"]
+    assert (d.seniority, d.employment_type, d.job_function) == ("Mid-Senior level", "Full-time", None)
+    assert (d.applicants, d.posted_ago) == ("66 applicants", "1 day ago")
+
+
+def test_job_detail_rejects_unknown_ids():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    assert TestClient(app).get("/jobs/indeed:1").status_code == 404
+
+
 def test_search_links_encode_filters():
     f = JobFilters(
         q="python developer",

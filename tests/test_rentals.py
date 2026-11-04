@@ -27,6 +27,8 @@ SEARCH_HTML = _page(
                 "BerRating": "B",
                 "PropertyType": "Apartment",
                 "GroupName": "Some Agent",
+                "MainPhoto": "https://photos.example/a_l.jpg",
+                "Photos": ["https://photos.example/a_l.jpg", "https://photos.example/b_l.jpg"],
             },
             {"Address": "ad slot without an id"},
         ],
@@ -40,6 +42,8 @@ BROCHURE_HTML = _page(
             "Features": ["Furnished"],
             "Property": {
                 "LocalityName": "Stillorgan",
+                "Photos": ["https://photos.example/a_l.jpg", "https://photos.example/c_l.jpg"],
+                "Images": [{"Url": "https://photos.example/d_l.jpg", "ThumbUrl": "https://photos.example/d_t.jpg"}],
                 "Eircode": "A94 W205",
                 "Price": {"MinMonthlyRentalPrice": 2300, "Deposit": 2300, "AvailableOn": "2026-11-03T00:00:00"},
                 "BrochureContent": [{"ContentType": "Description", "Content": "West-facing balcony and parking."}],
@@ -57,6 +61,7 @@ def test_parse_search():
     assert x.price_monthly == 2300
     assert x.locality == "Stillorgan"
     assert x.url == "https://www.myhome.ie/rentals/brochure/the-maples/1"
+    assert x.photos == ["https://photos.example/a_l.jpg", "https://photos.example/b_l.jpg"]
 
 
 def test_enrich_from_brochure():
@@ -64,6 +69,7 @@ def test_enrich_from_brochure():
     assert x.eircode == "A94 W205"
     assert x.deposit == 2300
     assert x.available_from == "2026-11-03"
+    assert x.photos == [f"https://photos.example/{c}_l.jpg" for c in "abcd"]
     assert set(scoring.find_perks(x)) == {"balcony", "parking", "furnished"}
 
 

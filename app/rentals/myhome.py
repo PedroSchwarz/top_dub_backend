@@ -57,6 +57,17 @@ def guess_locality(address: str) -> str | None:
     return parts[-2]
 
 
+def photo_urls(*sources: Any) -> list[str]:
+    """Merge photo lists (plain URLs or {"Url": ...} dicts), keeping order and dropping duplicates."""
+    urls: list[str] = []
+    for source in sources:
+        for x in source or []:
+            url = x.get("Url") if isinstance(x, dict) else x
+            if isinstance(url, str) and url.startswith("http") and url not in urls:
+                urls.append(url)
+    return urls
+
+
 def listing_from_search(item: dict[str, Any]) -> Listing:
     address = item.get("DisplayAddress") or item.get("Address") or ""
     return Listing(
@@ -73,6 +84,7 @@ def listing_from_search(item: dict[str, Any]) -> Listing:
         agent=item.get("GroupName") or None,
         is_private_landlord=bool(item.get("IsPrivateLandlord")),
         photo=item.get("MainPhotoWeb") or item.get("MainPhoto"),
+        photos=photo_urls([item.get("MainPhoto")], item.get("Photos")),
         listed_at=item.get("ActivatedOn") or item.get("CreatedOnDate"),
     )
 
@@ -103,6 +115,7 @@ def enrich_from_brochure(listing: Listing, html: str) -> Listing:
             "deposit": price.get("Deposit"),
             "available_from": (price.get("AvailableOn") or "")[:10] or None,
             "property_type": prop.get("PropertyType") or listing.property_type,
+            "photos": photo_urls(listing.photos, prop.get("Photos"), prop.get("Images")),
         }
     )
 
